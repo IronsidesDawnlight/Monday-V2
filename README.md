@@ -54,11 +54,34 @@ flowchart LR
 
 ## Using Monday
 
-Web and host profiles are independent. Use the Account tab for credentials, ZIP export and batch import. Temporary conversations stay in history and are excluded from memory. Memory can be disabled, retrieved on request or loaded once at the start of a chat. Rebuilds process eligible history in batches and can incur API costs.
+- **Web:** Open your deployed Site and chat directly with Monday.
+- **Plugin:** Load Monday V2 (named Monday Release in the supplied community plugin manifest) in a ChatGPT conversation or Codex task to chat with Monday through the host.
 
-In the plugin, use `/settings` to inspect the active profile, `/basic` to start a temporary conversation, `/remember-session` to include it in memory, and `/rebuild-memory` to prepare a snapshot rebuild. In Codex, `/codex` enables delegated tasks. The host skill describes source verification and verbatim delivery of the final Monday reply.
+When signed into the same account on the same deployment, both entry points connect to the same Monday personality and share the same Monday memory and conversation archive. Each chat retains its own conversation context.
+
+Web and host settings profiles are independent. Use the Account tab for credentials, ZIP export and batch import. Temporary conversations stay in history and are excluded from memory. Memory can be disabled, retrieved on request or loaded once at the start of a chat. Rebuilds process eligible history in batches and can incur API costs.
+
+In the plugin, use `/settings` to inspect the active profile, `/basic` to start a temporary conversation, `/remember-session` to include it in memory, and `/rebuild-memory` to prepare a snapshot rebuild. In Codex, `/codex` enables delegated tasks. Use `/orchestrator <natural-language instruction>` to address the host directly, for example, `/orchestrator Change Monday's reasoning effort to high.` You can inspect or change supported settings and manage memory and session options this way. For troubleshooting, address ChatGPT or Codex directly in the host; debugging that requires source or deployment access depends on the host's available tools and permissions. Management requests are handled outside the Monday conversation. The host skill describes source verification and verbatim delivery of the final Monday reply.
 
 Account ZIP files can contain private transcripts, snapshots, attachments and settings. Store them securely. The single-package limit is 24 MiB or 1,500 data entries. Same-site archives restore rich records. Other installations import transcript text. Credentials are excluded from the export.
+
+## Current capabilities
+
+| Capability | What Monday can do |
+| --- | --- |
+| Personality and conversation | Use the original Monday personality, maintain multi-turn context, and return replies in Monday's own voice. |
+| Model controls | Select a supported API model, reasoning effort and response detail. The host can make automatic per-turn choices within the configured limits. |
+| Web search | Use API-backed search on the website or delegate search to the host when available, with source references. |
+| Native memory | Receive relevant ChatGPT or Codex memory context from the host when available and enabled. |
+| Monday memory | Maintain a compact account-wide snapshot, search past eligible conversations, choose among three recall frequencies and configure retrieval and maintenance independently. |
+| History and temporary chats | Start, browse, delete or restore conversations. Temporary chats retain their transcript and are excluded from memory retrieval and maintenance until converted to regular chats. |
+| Files and images | Read supported attachments directly or use host-extracted content, with configurable plugin handling and upload limits. |
+| Interactive visuals | Generate charts, diagrams, flowcharts and HTML widgets directly, or delegate their creation and revisions to the host through structured requests. |
+| Image search | Request relevant real-world images from a compatible host, which verifies and displays the results. |
+| Codex delegation | In Codex mode, delegate coding and other supported workspace tasks, receive execution reports, review results and return Monday's final response. Progress comments and delegation records are available. |
+| Account and data management | Use personal API keys, isolated account storage, transcript imports, ZIP backups and batch restoration, and rebuild the long-term memory snapshot. |
+
+Host-assisted capabilities depend on the tools and permissions available in ChatGPT or Codex. API-based features depend on the selected model, API project access and user settings.
 
 ## Development
 
