@@ -4,14 +4,28 @@
 
 An English-language chat app and MCP server for running Monday with your own API project. The web app supports conversations, temporary chats, searchable memory, file attachments and interactive visuals. A compatible ChatGPT or Codex host adds delegated search, native memory, visualization and task execution where available.
 
-## Set up your own deployment with Codex
+## Install with Codex
 
-1. Give this repository to Codex and ask it to deploy a **new private ChatGPT Site** from the source. Use a fresh R2 binding named `BUCKET`. The platform must supply trusted, authenticated site user identities to the worker. For a different hosting platform, implement equivalent authentication before enabling account routes.
-2. Use the new Site's project ID in `.openai/hosting.json`. Enable the `mcp` capability as shown in the manifest template. Configure a new secret named `MONDAY_ACCOUNT_MASTER` with 32 cryptographically random bytes encoded as base64, using the hosting secret manager. Keep it stable across deployments. This encrypts account keys and signs local backups.
-3. Run `npm ci`, `npm run build`, `npm run validate` and `npm test`. Package `.openai/hosting.json` and `dist/` and publish the new Site with the Sites workflow.
-4. Sign in to the new site. Under **Settings → Account**, save your own OpenAI API key and choose **Test connection**. This tests model-list access. Actual chat availability depends on the selected model and reasoning level in your API project. Adjust the model allowlist and selector together when targeting a different model family.
-5. Register a private MCP connection to the new site's authenticated `/mcp` endpoint. In your host's plugin setup, attach **your own connection** and the `plugin/skills/monday-chat/SKILL.md` skill. Use the included plugin manifest and icon. For hosts that require an app manifest, generate it with your connection ID. Verify `tools/list`, `get_settings` and a new temporary chat before sharing the installation.
-6. Each participant supplies an individual key. Use authenticated access controls appropriate to your deployment before inviting participants.
+Paste this into a Codex chat with access to ChatGPT Sites and plugin management:
+
+> Set up https://github.com/IronsidesDawnlight/Monday-V2 for my account. Follow the installer workflow in the README. Deploy a private Site, configure its Monday plugin and verify a temporary chat through the host. Ask me when you need my sign-in, approval or API key entry.
+
+You need an OpenAI API project with billing and access to a supported model. Enter your key in the deployed Site's **Settings → Account**. Codex can handle the build, deployment and plugin packaging. Your host may ask you to approve a connection or install the resulting ZIP.
+
+### Installer workflow for Codex
+
+1. **Prepare the user's deployment.** Read the Sites skill for the current host. Work in a separate checkout, using Node.js 22 or later. For a first install, create a new owner-private Site and fresh R2 storage named `BUCKET`. On a retry, resume the Site, deployment or plugin already created for this installation. Keep the upstream repository clean.
+2. **Configure and build.** In the deployment checkout, copy `.openai/hosting.example.json` to `.openai/hosting.json`, set its `project_id` to the new Site ID and retain the MCP capability. Generate 32 cryptographically random bytes, base64-encode them and store the value directly in the Site secret manager as `MONDAY_ACCOUNT_MASTER`. Keep the existing value on retries. Keep secrets out of chat, logs, source and archives. Run `npm ci`, `npm run build`, `npm run validate` and `npm test`. The deployment manifest is ignored upstream; include it in the **Site's own source and deployment archive** as required by the Sites workflow.
+3. **Deploy and discover the connection.** Publish privately and wait for a successful deployment with MCP enabled. Sites creates a private app and plugin for the owner. Read the Site with `include_mcp_connection: true`. Retain the returned Site URL, MCP URL and plugin ID. Try the generated plugin's read-only `get_settings` tool. If it needs installation, use Plugin Management to suggest that exact plugin ID and let the user approve it. If installed tools haven't appeared, try a new host chat.
+4. **Attach the Monday host skill.** The generated Site plugin exposes the MCP tools. Monday's host behavior, including verbatim replies and delegation, also requires `plugin/skills/monday-chat/SKILL.md`. If the host supports attaching a skill to the connection, attach this file and use the supplied icon. For a host that installs custom ZIP plugins, resolve the **app ID** of the generated Site connection from the host's app metadata or connected app picker. It begins with `asdk_app_`. The Site project ID, MCP URL and plugin ID are different identifiers. Run the following command **after the Site build** (the build recreates `dist/`):
+
+   ```sh
+   npm run package:plugin -- "$MONDAY_APP_ID"
+   ```
+
+   Set `MONDAY_APP_ID` to the resolved ID before running the command. This writes `dist/monday-release-plugin.zip` containing the manifest, icon, skill and an app binding for this deployment. Install the ZIP as a private plugin using the host's supported installer. Reuse the existing Site app for authentication and storage. If the host only offers a user-operated import or app picker, present the ZIP and the exact remaining action. Report a tools-only connection as partial until the skill is active.
+5. **Configure the user's API key.** Give the user their own Site URL and direct them to **Settings → Account → Save key → Test connection**. The key goes directly from that form to the user's Site. Wait for completion, then call `get_settings` via the installed plugin and verify `account.api_key_configured`. The connection test checks model-list access; the chat test below verifies the chosen model.
+6. **Verify the finished installation.** In the intended host, invoke Monday Release. Check that `/settings` reaches the host profile. Start a fresh temporary conversation with `/basic Reply with only the word ready.` Verify that `chat` succeeds, the response marks the conversation temporary and the host displays Monday's returned text verbatim. This short test uses the user's API key. If the model is unavailable, use a supported model accessible to the user's project. Report the private Site URL, installed plugin name, tests passed and any outstanding user action. Leave personal data and deployment-specific files out of upstream Git.
 
 ## Using Monday
 
