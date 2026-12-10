@@ -31,6 +31,27 @@ You need an OpenAI API project with billing and access to a supported model. Ent
 5. **Configure the user's API key.** Give the user their own Site URL and direct them to **Settings → Account → Save key → Test connection**. The key goes directly from that form to the user's Site. Wait for completion, then call `get_settings` via the installed plugin and verify `account.api_key_configured`. The connection test checks model-list access; the chat test below verifies the chosen model.
 6. **Verify the finished installation.** In the intended host, invoke Monday Release. Check that `/settings` reaches the host profile. Start a fresh temporary conversation with `/basic Reply with only the word ready.` Verify that `chat` succeeds, the response marks the conversation temporary and the host displays Monday's returned text verbatim. This short test uses the user's API key. If the model is unavailable, use a supported model accessible to the user's project. Report the private Site URL, installed plugin name, tests passed and any outstanding user action. Leave personal data and deployment-specific files out of upstream Git.
 
+## How it works
+
+Monday has two entry points. The browser talks directly to the Site. In ChatGPT or Codex, the host acts as the **Orchestrator** and follows the plugin skill. Both paths reach the same Worker and the same Monday personality.
+
+```mermaid
+flowchart LR
+    Web["Web browser"] -->|"POST /api/chat"| Site["Site Worker"]
+    Host["ChatGPT or Codex + Monday skill"] -->|"POST /mcp · chat and other tools"| Site
+    Site <-->|"Account settings, sessions and memory"| Store[("R2 storage")]
+    Site -->|"Persona, history, current input and enabled tools"| Model["OpenAI Responses API"]
+    Model -->|"Reply or function call"| Site
+    Site -->|"Reply and display data"| Web
+    Site -->|"Reply or task for the host"| Host
+```
+
+**A chat turn.** For a question such as “What happened in today's news?”, a host with search enabled can search first, then call the MCP `chat` tool with the user's original words and the sources in `retrieved_context`. The web client sends the question to `/api/chat`; the Worker can run its own API-backed search when needed. The Worker uses the signed-in user's Site identity to load the appropriate web or host settings, resolve their API key and read the requested conversation. It sends the selected model the protected Monday persona as `instructions`, with conversation history and any relevant evidence in the input. The Worker saves the completed turn and returns the reply. The browser displays it directly; the plugin skill tells the host to deliver Monday's wording verbatim and keep the returned `session_id` for that host chat. [Worker](worker/index.js) · [Host skill](plugin/skills/monday-chat/SKILL.md)
+
+**When Monday delegates.** Suppose Monday wants a diagram to explain an answer. With host-generated visuals enabled, Monday can load the visual capability and submit a structured request containing the intent and data. The Worker records a pending task. The host reads it with `get_widget`, builds the chart or HTML, saves the result with `submit_widget` and displays it alongside Monday's explanation. A later edit can refer to that widget's ID and revision. On the web, Monday can generate the HTML itself and the browser renders it in a sandbox. In Codex mode, a coding task uses a separate round trip: Monday delegates work, Codex executes it and sends a report back for Monday to review before replying. [Visual tools](worker/widgets.js) · [Codex delegation](worker/codex-mode.js)
+
+**Where memory lives.** The Worker stores Monday's conversation history, searchable index and compact memory snapshot under each user's account in R2. At Balanced or High frequency, an eligible conversation loads the snapshot once and can refer to it on later turns. Deeper retrieval depends on the configured scheduler and the request. Host-native memory takes a separate path: ChatGPT or Codex can forward relevant context when available and enabled. Temporary conversations retain their transcript and skip memory retrieval, indexing and snapshot updates. [Memory](worker/memory.js) · [Retrieval scheduling](worker/memory-routing.js)
+
 ## Using Monday
 
 Web and host profiles are independent. Use the Account tab for credentials, ZIP export and batch import. Temporary conversations stay in history and are excluded from memory. Memory can be disabled, retrieved on request or loaded once at the start of a chat. Rebuilds process eligible history in batches and can incur API costs.
