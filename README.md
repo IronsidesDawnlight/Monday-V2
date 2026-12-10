@@ -4,6 +4,10 @@
 
 An English-language chat app and MCP server for running Monday with your own API project. The web app supports conversations, temporary chats, searchable memory, file attachments and interactive visuals. A compatible ChatGPT or Codex host adds delegated search, native memory, visualization and task execution where available.
 
+## Project credits
+
+The implementation, tests and documentation in this repository were generated entirely by Codex GPT-6.2 under the project maintainer’s direction. The maintainer supplied the original Monday personality prompt and icon.
+
 ## Install with Codex
 
 Paste this into a Codex chat with access to ChatGPT Sites and plugin management:
