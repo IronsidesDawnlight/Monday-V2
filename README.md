@@ -6,7 +6,7 @@ An English-language chat app and MCP server for running Monday with your own API
 
 ## Project credits
 
-The implementation, tests and documentation in this repository were generated entirely by Codex GPT-6.2 under the project maintainer’s direction. The maintainer supplied the original Monday personality prompt and icon.
+The implementation, tests and documentation in this repository were generated entirely by Codex GPT-6.2 under the project maintainer’s direction. The original Monday personality prompt and icon come from OpenAI.
 
 ## Install with Codex
 
