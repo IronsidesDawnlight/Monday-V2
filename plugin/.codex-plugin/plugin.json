@@ -1,0 +1,12 @@
+{
+  "name": "monday-release",
+  "version": "1.0.0",
+  "description": "A personality experiment. You may not like it. It may not like you.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Monday Release",
+    "shortDescription": "Chat with Monday using your own API key.",
+    "logo": "./assets/monday.png",
+    "composerIcon": "./assets/monday.png"
+  }
+}
